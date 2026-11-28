@@ -227,7 +227,12 @@ static bool check_argv(struct user_arg_ptr argv, int index, const char *expected
     if (!p || IS_ERR(p))
         goto fail;
 
+#if defined(CONFIG_KSU_MANUAL_HOOK) || defined(CONFIG_KSU_SUSFS)
+    /* Inline exec hooks can fault in argument pages that are not yet mapped. */
+    if (strncpy_from_user(buf, p, buf_len) <= 0)
+#else
     if (ksu_strncpy_from_user_nofault(buf, p, buf_len) <= 0)
+#endif
         goto fail;
 
     buf[buf_len - 1] = '\0';
