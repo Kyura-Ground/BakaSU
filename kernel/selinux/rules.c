@@ -335,9 +335,10 @@ retry:
     // Let logd get root process attr
     ksu_allow(db, "logd", KERNEL_SU_DOMAIN, "process", "getattr");
 
-    // Allow system server kill su process
+    // Allow system server to manage su processes
     ksu_allow(db, "system_server", KERNEL_SU_DOMAIN, "process", "getpgid");
     ksu_allow(db, "system_server", KERNEL_SU_DOMAIN, "process", "sigkill");
+    ksu_allow(db, "system_server", KERNEL_SU_DOMAIN, "process", "setsched");
 
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 10, 0) || defined(KSU_COMPAT_HAS_POLICY_MUTEX)
     rcu_assign_pointer(selinux_state.policy, pol);
