@@ -1,4 +1,5 @@
 #include <linux/compiler.h>
+#include <linux/cred.h>
 #include <linux/version.h>
 #include <linux/slab.h>
 #include <linux/thread_info.h>
@@ -16,6 +17,7 @@
 #include <linux/mount.h>
 
 #include "policy/app_profile.h"
+#include "ksu.h"
 #include "policy/allowlist.h"
 #include "hook/setuid_hook.h"
 #include "klog.h" // IWYU pragma: keep
@@ -39,9 +41,12 @@ static inline void ksu_set_file_immutable(const char *path_name, bool immutable)
 {
     struct path path;
     struct inode *inode;
+    const struct cred *saved_cred;
     int error;
 
+    saved_cred = override_creds(ksu_cred);
     error = kern_path(path_name, LOOKUP_FOLLOW, &path);
+    revert_creds(saved_cred);
     if (error) {
         return;
     }
